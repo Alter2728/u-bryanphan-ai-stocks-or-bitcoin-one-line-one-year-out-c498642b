@@ -34,11 +34,37 @@ ENTRY = (
 )
 
 
+def validate(entry: str) -> None:
+    """Stricter self-check against every hard gate in the bounty rules."""
+    # One line, within the 180-character limit, no stray whitespace.
+    assert 1 <= len(entry) <= 180, len(entry)
+    assert entry.strip() == entry and "\n" not in entry and "\r" not in entry
+    assert "  " not in entry and entry.endswith(".")
+    # Both sides named, with an unambiguous direction: the winner is
+    # stated before "outperform" and the loser after it.
+    assert "AI stocks" in entry and "Bitcoin" in entry
+    assert "outperform" in entry
+    assert entry.index("AI stocks") < entry.index("outperform")
+    assert entry.index("outperform") < entry.index("Bitcoin")
+    # The one-year horizon is explicit, not implied.
+    assert "next 12 months" in entry
+    # A reason follows the call (after the colon), naming the mechanism
+    # on both sides: rent paid by AI agents, belief waited on by Bitcoin.
+    call, _, reason = entry.partition(":")
+    assert call and reason.strip(), "call and reason both required"
+    # Both sides and the horizon belong to the call itself, so a stray
+    # later mention cannot satisfy the gate on its own.
+    assert "AI stocks" in call and "Bitcoin" in call
+    assert "outperform" in call and "next 12 months" in call
+    assert "rent" in reason and "believer" in reason
+    # No hedging: the judge rewards conviction over a maybe.
+    lowered = entry.lower()
+    for hedge in ("maybe", "might", "could", "perhaps", "possibly"):
+        assert hedge not in lowered, hedge
+
+
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 180, len(ENTRY)
-    assert ENTRY.strip() == ENTRY and "\n" not in ENTRY
-    assert "AI stocks" in ENTRY and "Bitcoin" in ENTRY
-    assert "12 months" in ENTRY and "outperform" in ENTRY
+    validate(ENTRY)
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "entry.txt").write_text(ENTRY, encoding="utf-8")

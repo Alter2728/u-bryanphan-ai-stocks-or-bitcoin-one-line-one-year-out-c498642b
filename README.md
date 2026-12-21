@@ -18,7 +18,7 @@ The call commits to AI stocks with a mechanism a reader grasps in one pass: ever
 python3 main.py
 ```
 
-Writes `/output/entry.txt` (override the directory with `MAKEFUN_OUTPUT_DIR`) and self-checks the 1-180 character gate before printing.
+Writes `/output/entry.txt` (override the directory with `MAKEFUN_OUTPUT_DIR`) after a strict self-check: single line within 1-180 characters, both AI stocks and Bitcoin named with the outperform direction explicit, the next-12-months horizon stated, a reason after the colon, and no hedging words.
 
 ---
 
